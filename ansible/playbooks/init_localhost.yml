@@ -1,0 +1,5 @@
+- name: Init localhost for Ansible Control
+  hosts: localhost
+  tasks:
+  - name: Install sshpass
+    command: brew install sshpass

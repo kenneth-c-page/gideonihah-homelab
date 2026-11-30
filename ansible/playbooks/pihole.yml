@@ -18,3 +18,15 @@
 # pihole tailscale bind only to interface tailscale0
 # additional lists, additional blocks
 # dns records
+
+- name: Init DietPi pihole
+  hosts: dns_local
+  gather_facts: false
+  tasks:
+  - name: Update DietPi
+    raw: /boot/dietpi/dietpi-update 1
+    become: true
+  - name: Update hostname
+    # dietpi-config 8 Network Options: Misc Hostname
+    raw: /boot/dietpi/func/change_hostname "{{ vars_yml_pihole_hostname }}"
+    become: true
