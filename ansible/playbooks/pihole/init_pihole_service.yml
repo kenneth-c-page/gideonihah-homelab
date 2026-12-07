@@ -1,0 +1,7 @@
+  - name: Dietpi install pihole with unbound
+    - name: Set pihole password from vault
+    - name: Overwrite local resolv.conf to accept pihole
+    - name: Make local resolv.conf immutable
+    - name: Update upstreams to unbound (127.0.0.1#5335)
+    - name: Set NTP to something other than default
+  - name: While dig pool.ntp.org doesn't work, restart pihole-FTL
