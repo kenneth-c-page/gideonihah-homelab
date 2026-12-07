@@ -1,0 +1,17 @@
+# Raw command references (DietPi source):
+# - /boot/dietpi/dietpi-update 1: https://github.com/MichaIng/DietPi/blob/dev/dietpi/dietpi-update#L1324-L1333
+#   Lines 1324-1333 document the command usage and noninteractive update argument.
+# - /boot/dietpi/func/change_hostname: https://github.com/MichaIng/DietPi/blob/master/dietpi/func/change_hostname#L353-L387
+#   Lines 353-387 document the helper usage and hostname update behavior.
+
+# Updates dietpi and sets the hostname
+- name: Init DietPi pihole
+  hosts: dns_local
+  gather_facts: false
+  tasks:
+  - name: Update DietPi
+    raw: /boot/dietpi/dietpi-update 1
+    become: true
+  - name: Update hostname
+    raw: /boot/dietpi/func/change_hostname "{{ vars_yml_pihole_hostname }}"
+    become: true
