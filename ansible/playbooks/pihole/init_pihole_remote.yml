@@ -1,0 +1,19 @@
+- name: Init DietPi Tailscale Connection
+  hosts: dns_local
+  gather_facts: false
+  tasks:
+  - name: Verify Tailscale installed and running
+    ansible.builtin.command: tailscale status
+    register: tailscale_status
+    changed_when: false
+    failed_when: false
+  - name: Install Tailscale if not installed
+    ansible.builtin.command: /boot/dietpi/dietpi-software install tailscale
+  - name: Join tailnet
+    # After running this, if the pihole was already running, you'll need to restart pihole-FTL to bind to the new ip address
+    ansible.builtin.command: >-
+      tailscale up --auth-key="{{ vars_tailnet_auth_key }}"?ephemeral=false&preauthorized=true 
+      --accept-dns=false 
+      --advertise-tags=tag:dns 
+      --force-reauth 
+      --hostname="{{ vars_yml_pihole_hostname }}"
