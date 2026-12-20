@@ -5,6 +5,7 @@
 #   tailscale api disable key expiry for this node
 #   pihole tailscale bind only to interface tailscale0
 ### run init_pihole_remote.yml ###
+# run init remote first, update vault and hosts, if possible
 
 # update dietpi
 # set hostname
