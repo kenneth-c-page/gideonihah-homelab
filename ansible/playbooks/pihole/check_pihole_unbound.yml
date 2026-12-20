@@ -1,4 +1,4 @@
-- name: Init DietPi pihole
+- name: Init DietPi Pihole
   hosts: dns_local
   gather_facts: false
   tasks:
@@ -13,17 +13,28 @@
     changed_when: false
     failed_when: false
   - name: Check if pihole is configured to use unbound as its resolver
-    ansible.builtin.command: pihole api stats/upstreams | jq -c '[.upstreams[] | {ip, port}]'
+    ansible.builtin.shell: pihole api stats/upstreams | jq -c '[.upstreams[] | {ip, port}]'
     register: upstream_stats
     when:
       - pihole_check.rc == 0
       - unbound_check.rc == 0
-  - name: Check if ip address 127.0.0.1 and port 5335 are in use
-  # 
+  - name: Register a variable to check if ip address 127.0.0.1 and port 5335 are in use
+    ansible.builtin.set_fact:
+      upstream_parsed_len: >-
+        {{ upstream_stats.stdout 
+          | ansible.builtin.from_json 
+          | selectattr('ip', 'equalto', '127.0.0.1')
+          | selectattr('port', 'equalto', 5335)
+          | list
+          | length
+        }}
+    when:
+    - upstream_stats is defined
+    - upstream_stats.rc == 0
   - name: Initialize Pihole and Unbound when not configured together
     ansible.builtin.include_tasks: init_pihole_service.yml
-    when:
-      - pihole_check.rc != 0
-      - unbound_check.rc != 0
-      - unbound_stats.rc != 0
-      - unbound_used_check is false
+    # if pihole, unbound, or upstream CHECKS fail, or if the upstream stats aren't right
+    when: pihole_check.rc != 0 or
+          unbound_check.rc != 0 or
+          upstream_stats.rc != 0 or
+          upstream_parsed_len < 1

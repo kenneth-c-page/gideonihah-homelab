@@ -15,3 +15,5 @@
   - name: Update hostname
     raw: /boot/dietpi/func/change_hostname "{{ vars_yml_pihole_hostname }}"
     become: true
+  - name: Install Python
+    raw: /boot/dietpi/dietpi-software install python3
