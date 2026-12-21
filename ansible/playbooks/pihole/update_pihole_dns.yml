@@ -2,5 +2,3 @@
 #   additional lists, additional blocks
 #   dns records
 ### run update_pihole_dns.yml ###
-#   local host tailscale generate authkey, oauth client credential, auth key write, add dns tag get client id and secret to authenticate
-# TODO: tailscale api disable key expiry for this node
