@@ -1,0 +1,28 @@
+[dns_local]
+dietpi ansible_host=192.168.86.74 ansible_user=root
+
+[routing_local]
+openwrt ansible_host=192.168.86.76 ansible_user=root
+
+[hosts:children]
+dns_local
+routing_local
+
+; [dns-selfhost]
+
+; [routing-selfhost]
+
+; [baremental-selfhost]
+
+; [vms-selfhost]
+
+; [selfhost:children]
+
+; [baremetal-lab]
+
+; [vms-lab]
+
+; [lab:children]
+
+[hosts:vars]
+ansible_connection=ssh

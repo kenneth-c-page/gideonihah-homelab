@@ -5,3 +5,15 @@
     - name: Update upstreams to unbound (127.0.0.1#5335)
     - name: Set NTP to something other than default
   - name: While dig pool.ntp.org doesn't work, restart pihole-FTL
+# if pihole not set up
+#   dietpi install pihole, unbound, tailscale
+#   pihole up
+#   pihole setpassword from ansible vault
+#   overwrite /etc/resolv.conf for nameserver 127.0.0.1; chattr +i
+#   set upstreams to     "127.0.0.1#5335"
+#   set ntp to something else
+# systemctl restart pihole-FTL && sleep 10
+# rerun while dip pool.ntp.org doesn't work, this is after updates
+### run check_pihole_unbound.yml ###
+#   local host tailscale generate authkey, oauth client credential, auth key write, add dns tag get client id and secret to authenticate
+# TODO: tailscale api disable key expiry for this node

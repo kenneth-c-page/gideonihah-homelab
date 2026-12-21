@@ -1,3 +1,7 @@
+# if tailscale not set up
+#   dietpi install tailscale
+#   tailscale up --accept-dns=false --authkey=retrieve from previous step
+
 - name: Init DietPi Tailscale Connection
   hosts: dns_local
   gather_facts: false
@@ -7,10 +11,12 @@
     register: tailscale_status
     changed_when: false
     failed_when: false
+  
   - name: Install Tailscale if not installed
     ansible.builtin.command: /boot/dietpi/dietpi-software install tailscale
     register: installed_tailscale
     when: tailscale_status.rc != 0
+  
   - name: Join tailnet
     # After running this, if the pihole was already running, 
     # you'll need to restart pihole-FTL to bind to the new ip address
@@ -20,4 +26,37 @@
       --advertise-tags=tag:dns 
       --force-reauth 
       --hostname="{{ vars_yml_pihole_hostname }}"
+    register: tailscale_up
     when: installed_tailscale.rc == 0
+  
+  - name: Retrieve tailnet IP for dns
+    ansible.builtin.shell: >-
+      tailscale ip | 
+      grep -E "{{ vars_ip_regex }}"
+    register: tailnet_ip
+    when: tailscale_up.rc == 0
+  
+  - name: Find hosts.ini 
+    delegate_to: localhost
+    ansible.builtin.shell: >-
+      find $(git rev-parse --show-toplevel) -name hosts.ini
+    register: hosts
+    when: tailscale_up.rc == 0
+  
+  - name: Remove any existing remote DNS host section
+    delegate_to: localhost
+    ansible.builtin.replace:
+      path: "{{ hosts.stdout | trim }}"
+      regexp: '(?ms)^\[dns_remote\]\n.*?(?=^\[|\Z)'
+      replace: ''
+    when: tailscale_up.rc == 0
+    when: hosts is defined
+  
+  - name: Add the current remote DNS host after the local section
+    delegate_to: localhost
+    ansible.builtin.replace:
+      path: "{{ hosts.stdout | trim }}"
+      regexp: '(?ms)(^\[dns_local\]\n.*?)(?=^\[|\Z)'
+      replace: '\g<1>[dns_remote]\ndietpi ansible_host={{ tailnet_ip.stdout | trim }} ansible_user=root\n\n'
+    when: tailscale_up.rc == 0
+    when: hosts is defined
